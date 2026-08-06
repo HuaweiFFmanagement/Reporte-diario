@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Reporte Diario · Field Force</title>
+<style>
+  :root{
+    --hw-red:#C00000;
+    --hw-red-dark:#8C0000;
+    --ink:#1A1A1A;
+    --ink-soft:#5B5F66;
+    --paper:#F5F5F4;
+    --line:#E3E2DF;
+    --ok:#1E7E43;
+    --warn:#B7791F;
+    --danger:#B42318;
+    --card:#FFFFFF;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:40px;
+  }
+  .topbar{
+    background:var(--hw-red);
+    color:#fff;
+    padding:16px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:sticky;
+    top:0;
+    z-index:50;
+    box-shadow:0 2px 8px rgba(0,0,0,.12);
+  }
+  .topbar .brand{display:flex;flex-direction:column;line-height:1.15;}
+  .topbar .brand b{font-size:15px;letter-spacing:.2px;}
+  .topbar .brand span{font-size:11.5px;opacity:.85;}
+  .topbar button.logout{
+    background:rgba(255,255,255,.15);
+    border:1px solid rgba(255,255,255,.4);
+    color:#fff;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12.5px;
+    cursor:pointer;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:16px;}
+
+  /* ---------- LOGIN ---------- */
+  #login-view{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .login-card{
+    background:var(--card);
+    border-radius:20px;
+    padding:32px 26px;
+    width:100%;
+    max-width:380px;
+    box-shadow:0 12px 32px rgba(0,0,0,.08);
+    border-top:5px solid var(--hw-red);
+  }
+  .login-card .mark{
+    width:44px;height:44px;border-radius:12px;background:var(--hw-red);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;
+    margin-bottom:16px;
+  }
+  .login-card h1{font-size:20px;margin:0 0 4px;}
+  .login-card p.sub{color:var(--ink-soft);font-size:13.5px;margin:0 0 22px;}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.4px;}
+  select, input[type=text], input[type=password], textarea{
+    width:100%;
+    padding:12px 13px;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    font-size:15px;
+    background:#fff;
+    color:var(--ink);
+    font-family:inherit;
+  }
+  select:focus, input:focus, textarea:focus{outline:none;border-color:var(--hw-red);}
+  .btn{
+    display:block;
+    width:100%;
+    border:none;
+    border-radius:12px;
+    padding:14px;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    text-align:center;
+  }
+  .btn-primary{background:var(--hw-red);color:#fff;margin-top:22px;}
+  .btn-primary:active{background:var(--hw-red-dark);}
+  .btn-secondary{background:#fff;color:var(--hw-red);border:1.5px solid var(--hw-red);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .error-msg{color:var(--danger);font-size:13px;margin-top:10px;display:none;}
+
+  /* ---------- APP ---------- */
+  #app-view{display:none;}
+  .section{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:16px;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+    border:1px solid var(--line);
+  }
+  .section h2{
+    font-size:15px;
+    margin:0 0 3px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .section h2 .num{
+    width:22px;height:22px;border-radius:50%;background:var(--hw-red);color:#fff;
+    font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .section p.hint{color:var(--ink-soft);font-size:12.5px;margin:0 0 14px 30px;}
+  .date-pill{
+    display:inline-block;background:#fff;color:var(--hw-red);font-size:12px;font-weight:700;
+    padding:4px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.5);
+  }
+
+  .block-card{
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:12px;
+    position:relative;
+  }
+  .block-card:last-child{margin-bottom:0;}
+  .block-card .block-label{
+    font-size:12px;font-weight:700;color:var(--hw-red);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;
+  }
+  .detail-wrap{margin-top:10px;display:none;}
+  .detail-wrap.show{display:block;}
+
+  .pdv-card{
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:13px 14px;
+    margin-bottom:10px;
+  }
+  .pdv-card:last-child{margin-bottom:0;}
+  .pdv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:2px;}
+  .pdv-name{font-weight:700;font-size:14px;}
+  .pdv-meta{font-size:11.5px;color:var(--ink-soft);}
+  .pdv-tag{
+    font-size:10.5px;font-weight:700;background:#FDF1E7;color:var(--warn);
+    padding:2px 8px;border-radius:20px;white-space:nowrap;
+  }
+  .slot-row{margin-top:10px;}
+  .slot-row label{margin:0 0 5px;font-size:11px;}
+  .status-select{border-color:var(--line);}
+  .status-select[data-val="Activo"]{border-color:var(--ok);color:var(--ok);font-weight:600;}
+  .status-select[data-val="Vacante"]{border-color:var(--danger);color:var(--danger);font-weight:600;}
+  .status-select[data-val="Incapacitado"]{border-color:var(--warn);color:var(--warn);font-weight:600;}
+  .status-select[data-val="Onboarding"]{border-color:#6B5CE7;color:#6B5CE7;font-weight:600;}
+  .status-select[data-val="Rotativo"]{border-color:var(--ink-soft);color:var(--ink-soft);font-weight:600;}
+
+  .progress-note{font-size:12.5px;color:var(--ink-soft);text-align:center;margin:6px 0 16px;}
+  .progress-note b{color:var(--hw-red);}
+
+  #submit-view{display:none;text-align:center;padding-top:8px;}
+  #submit-view .ok-mark{
+    width:64px;height:64px;border-radius:50%;background:#E8F5EC;color:var(--ok);
+    display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 14px;
+  }
+  #submit-view h2{font-size:19px;margin:0 0 6px;}
+  #submit-view p{color:var(--ink-soft);font-size:13.5px;margin:0 0 22px;}
+
+  /* Summary card for PNG export */
+  #summary-card{
+    background:#fff;
+    border-radius:16px;
+    padding:22px;
+    width:100%;
+    max-width:560px;
+    margin:0 auto 18px;
+    text-align:left;
+    border:1px solid var(--line);
+  }
+  #summary-card .sc-head{
+    display:flex;justify-content:space-between;align-items:center;
+    border-bottom:3px solid var(--hw-red);padding-bottom:12px;margin-bottom:14px;
+  }
+  #summary-card .sc-head b{font-size:16px;color:var(--hw-red);}
+  #summary-card .sc-head span{font-size:11.5px;color:var(--ink-soft);}
+  #summary-card h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);margin:16px 0 8px;}
+  #summary-card h3:first-of-type{margin-top:0;}
+  .sc-block-line{display:flex;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line);}
+  .sc-block-line b{color:var(--hw-red);min-width:16px;}
+  .sc-stat-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+  .sc-stat{flex:1;min-width:78px;background:var(--paper);border-radius:10px;padding:9px;text-align:center;}
+  .sc-stat b{display:block;font-size:19px;}
+  .sc-stat span{font-size:10px;color:var(--ink-soft);text-transform:uppercase;}
+  .sc-stat.ok b{color:var(--ok);}
+  .sc-stat.danger b{color:var(--danger);}
+  .sc-stat.warn b{color:var(--warn);}
+  .sc-vacante-row{font-size:12.5px;padding:4px 0;color:var(--ink);}
+  .sc-vacante-row b{color:var(--danger);}
+
+  .actions-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .actions-row .btn{width:auto;flex:1;min-width:150px;}
+
+  #toast{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:#fff;padding:11px 18px;border-radius:30px;font-size:13px;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s;
+    z-index:100;
+  }
+  #toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login-view">
+  <div class="login-card">
+    <div class="mark">HW</div>
+    <h1>Reporte diario</h1>
+    <p class="sub">Field Force · plan del día y estado de promotores</p>
+
+    <label for="sup-select">Supervisor</label>
+    <select id="sup-select"></select>
+
+    <label for="pass-input">Clave de equipo</label>
+    <input type="password" id="pass-input" placeholder="••••••••" autocomplete="off">
+
+    <button class="btn btn-primary" id="btn-login">Ingresar</button>
+    <div class="error-msg" id="login-error">Clave incorrecta. Verifica con tu FFM.</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app-view">
+  <div class="topbar">
+    <div class="brand">
+      <b id="sup-name-label">—</b>
+      <span id="today-label">—</span>
+    </div>
+    <button class="logout" id="btn-logout">Salir</button>
+  </div>
+
+  <div class="wrap">
+
+    <!-- FORM VIEW -->
+    <div id="form-view">
+
+      <div class="section">
+        <h2><span class="num">1</span> Plan del día — 4 bloques</h2>
+        <p class="hint">Elige qué vas a hacer en cada bloque del día.</p>
+        <div id="blocks-container"></div>
+      </div>
+
+      <div class="section">
+        <h2><span class="num">2</span> Estado de promotores hoy</h2>
+        <p class="hint">Marca el estado de cada punto de venta a tu cargo.</p>
+        <div id="pdv-container"></div>
+      </div>
+
+      <p class="progress-note" id="progress-note"></p>
+      <button class="btn btn-primary" id="btn-submit" disabled>Enviar reporte</button>
+    </div>
+
+    <!-- SUBMIT / SUCCESS VIEW -->
+    <div id="submit-view">
+      <div class="ok-mark">✓</div>
+      <h2>Reporte enviado</h2>
+      <p>Ya quedó guardado. Descarga la imagen y compártela en el grupo.</p>
+
+      <div id="summary-card"></div>
+
+      <div class="actions-row">
+        <button class="btn btn-primary" id="btn-download">Descargar imagen</button>
+        <button class="btn btn-secondary" id="btn-new">Hacer otro reporte</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- hidden iframe target so the POST to Apps Script never navigates the page -->
+<iframe name="hidden_sink" style="display:none"></iframe>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+/* =========================================================
+   CONFIG
+   ========================================================= */
+const TEAM_PASSWORD = "Reporte2026"; // clave compartida del equipo
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby6c6N2PagOV55yVed05Gtyt4S6l2Fk-o6PLr3lXKyyQ2gpBM2Oeq9lYGvPSkTflSlc1Q/exec";
+
+const ACTIVITY_TYPES = [
+  { id: "pdv",   label: "Visita a punto de venta" },
+  { id: "admin", label: "Gestión administrativa" },
+  { id: "virtual", label: "Visita virtual" },
+  { id: "capacitacion", label: "Capacitación" },
+  { id: "reunion", label: "Reunión con promotores" }
+];
+
+const STATUS_OPTIONS = ["Activo", "Vacante", "Incapacitado", "Onboarding"];
+const STATUS_ROTATIVO = "Rotativo";
+
+/* =========================================================
+   COVERAGE DATA (embebido — se actualiza cuando cambie el archivo de cobertura)
+   ========================================================= */
+const COVERAGE = [{"id": "aarenis", "name": "Angie Rocío Calderón Arenis", "location": null, "stores": [{"account": "Alkosto", "store": "Alkosto Floridablanca", "location": "Bucaramanga", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Gran Colombia Cúcuta", "location": "Cúcuta", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Bucaramanga", "location": "Bucaramanga", "slots": 1, "rotativo": false}]}, {"id": "barana", "name": "Brayan Steven García Arana", "location": null, "stores": [{"account": "Alkomprar", "store": "Alkomprar Bello", "location": "Medellín", "slots": 1, "rotativo": true}, {"account": "Alkomprar", "store": "Alkomprar Florida", "location": "Medellín", "slots": 1, "rotativo": true}, {"account": "CLARO", "store": "Cav Medellin Av Colombia", "location": "Medellín", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Medellin Molinos", "location": "Medellín", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Medellin Puerta Del Norte", "location": "Medellín", "slots": 1, "rotativo": false}, {"account": "Falabella", "store": "Falabella San Diego", "location": "Medellín", "slots": 1, "rotativo": false}]}, {"id": "idiaz", "name": "Ingrid Díaz", "location": null, "stores": [{"account": "CLARO", "store": "Bosa Gran Plaza", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Bogota Kennedy", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Bogota Plaza Claro", "location": "Bogotá", "slots": 2, "rotativo": false}, {"account": "CLARO", "store": "Cav Plaza De Las Américas", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Soacha Mercurio Ii", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Ensueño Madelena", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Girardot", "location": "Girardot", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Salitre", "location": "Bogotá", "slots": 2, "rotativo": false}]}, {"id": "jmendez", "name": "Jhon Alexander Romero Méndez", "location": null, "stores": [{"account": "CLARO", "store": "Cav Barrancabermeja", "location": "Barrancabermeja", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Bucaramanga Cabecera", "location": "Bucaramanga", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Bucaramanga Omnicentro", "location": "Bucaramanga", "slots": 1, "rotativo": false}, {"account": "Falabella", "store": "Falabella Caracoli", "location": "Bucaramanga", "slots": 1, "rotativo": false}]}, {"id": "jportilla", "name": "Juan David Mahecha De La Portilla", "location": null, "stores": [{"account": "Alkosto", "store": "Alkosto Cali Cr. 80", "location": "Cali", "slots": 3, "rotativo": false}, {"account": "CLARO", "store": "Cav Cartago", "location": "Cartago", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Popayan Plaza Colonial", "location": "Popayán", "slots": 1, "rotativo": false}, {"account": "Falabella", "store": "Falabella Jardin Plaza", "location": "Cali", "slots": 1, "rotativo": false}]}, {"id": "juribe", "name": "Julián Uribe", "location": null, "stores": [{"account": "Alkosto", "store": "Alkosto 170", "location": "Bogotá", "slots": 3, "rotativo": false}, {"account": "Falabella", "store": "Falabella Colina", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Falabella", "store": "Falabella Santa Fe Bog", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Falabella", "store": "Falabella Unicentro", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Suba", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Unicentro", "location": "Bogotá", "slots": 1, "rotativo": false}]}, {"id": "lordonez", "name": "Luisa Ordóñez", "location": null, "stores": [{"account": "Alkosto", "store": "Alkosto Venecia", "location": "Bogotá", "slots": 4, "rotativo": false}, {"account": "CLARO", "store": "Cav Bogota Calima", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Bogota Restrepo", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Bogota Venecia", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Florencia", "location": "Florencia", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Fusagasuga T", "location": "Fusagasugá", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Ibague Centro", "location": "Ibagué", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Ibagué Fontainebleau", "location": "Ibagué", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Neiva San Pedro", "location": "Neiva", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Fusagasuga", "location": "Fusagasugá", "slots": 1, "rotativo": false}]}, {"id": "mherrera", "name": "Manuel Fernando Romero Herrera", "location": null, "stores": [{"account": "Alkosto", "store": "Alkosto Av 68", "location": "Bogotá", "slots": 4, "rotativo": false}, {"account": "Alkosto", "store": "Alkosto Bog Cr 30", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Alkosto Villavicencio Princ Cl. 31", "location": "Villavicencio", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Titan Plaza", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Tunja La Sexta", "location": "Tunja", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Villavicencio Villa Centro", "location": "Villavicencio", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Yopal", "location": "Yopal", "slots": 1, "rotativo": false}, {"account": "Falabella", "store": "Falabella Titan", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Titan Plaza", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Tunja", "location": "Tunja", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Villavicencio", "location": "Villavicencio", "slots": 1, "rotativo": false}]}, {"id": "rsariel", "name": "Renzo Rafael Bermúdez Sariel", "location": null, "stores": [{"account": "Alkosto", "store": "Alkosto Barranquilla", "location": "Barranquilla", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Alkosto Sincelejo", "location": "Sincelejo", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Cartagena Ejecutivos", "location": "Cartagena", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Santa Marta Buenavista", "location": "Santa Marta", "slots": 1, "rotativo": false}, {"account": "Falabella", "store": "Falabella El Castillo", "location": "Cartagena", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Barranquilla", "location": "Barranquilla", "slots": 1, "rotativo": false}]}, {"id": "rcordoba", "name": "Rubén Alejandro Cedeño Córdoba", "location": null, "stores": [{"account": "CLARO", "store": "Cav Bogota Alamos", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Bogota Fontibon", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav La Dorada", "location": "La Dorada", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Mosquera T", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Falabella", "store": "Falabella Fontanar", "location": "Chía", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Cc Fontanar Cajica", "location": "Chía", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Mosquera", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Plaza De Las Americas", "location": "Bogotá", "slots": 1, "rotativo": false}]}, {"id": "sbahamon", "name": "Santiago Ayala Bahamón", "location": null, "stores": [{"account": "Alkomprar", "store": "Alkomprar Armenia", "location": "Armenia", "slots": 1, "rotativo": false}, {"account": "Alkomprar", "store": "Alkomprar Unico", "location": "Cali", "slots": 1, "rotativo": true}, {"account": "Alkosto", "store": "Alkosto Cali Norte", "location": "Cali", "slots": 2, "rotativo": true}, {"account": "Alkosto", "store": "Alkosto Pereira Av. Americas", "location": "Pereira", "slots": 2, "rotativo": false}, {"account": "Falabella", "store": "Falabella Wtc Cali", "location": "Cali", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Chipichape", "location": "Cali", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Manizales", "location": "Manizales", "slots": 1, "rotativo": false}]}, {"id": "sperez", "name": "Sneider Estévez Pérez", "location": null, "stores": [{"account": "CLARO", "store": "Cav Medellin Sao Paulo", "location": "Medellín", "slots": 1, "rotativo": false}, {"account": "Falabella", "store": "Falabella Santafe Med", "location": "Medellín", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Arkadia", "location": "Medellín", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Poblado", "location": "Medellín", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Tesoro", "location": "Medellín", "slots": 1, "rotativo": false}]}, {"id": "tbarragan", "name": "Tatiana Barragán", "location": null, "stores": [{"account": "CLARO", "store": "Cav Centro T", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Falabella", "store": "Falabella Centro Mayor", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix 20 Julio", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Centro Mayor", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Mall Plaza Nqs", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Alkosto", "store": "Ktronix Soacha", "location": "Bogotá", "slots": 1, "rotativo": false}]}, {"id": "vcamacho", "name": "Viviana Carolina Sepúlveda Camacho", "location": null, "stores": [{"account": "Alkomprar", "store": "Alkomprar Ibague", "location": "Ibagué", "slots": 1, "rotativo": true}, {"account": "Alkosto", "store": "Alkosto El Eden", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Girardot El Plaza", "location": "Girardot", "slots": 1, "rotativo": false}, {"account": "CLARO", "store": "Cav Plaza Imperial T", "location": "Bogotá", "slots": 1, "rotativo": false}, {"account": "Falabella", "store": "Falabella Acqua", "location": "Ibagué", "slots": 1, "rotativo": true}, {"account": "Falabella", "store": "Falabella Galerias", "location": "Bogotá", "slots": 1, "rotativo": true}, {"account": "Falabella", "store": "Falabella Hayuelos Cl 20", "location": "Bogotá", "slots": 1, "rotativo": true}, {"account": "Falabella", "store": "Falabella Plaza Central", "location": "Bogotá", "slots": 1, "rotativo": true}, {"account": "Falabella", "store": "Falabella Plaza Imperial", "location": "Bogotá", "slots": 1, "rotativo": true}]}];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let currentSupervisor = null;
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function fmtDate(d){
+  const dias = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  return `${dias[d.getDay()]} ${d.getDate()} de ${meses[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function populateSupervisorSelect(){
+  const sel = document.getElementById('sup-select');
+  sel.innerHTML = COVERAGE
+    .map(s => `<option value="${s.id}">${s.name}</option>`)
+    .join('');
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* =========================================================
+   LOGIN
+   ========================================================= */
+document.getElementById('btn-login').addEventListener('click', () => {
+  const supId = document.getElementById('sup-select').value;
+  const pass = document.getElementById('pass-input').value;
+  const errEl = document.getElementById('login-error');
+
+  if (pass !== TEAM_PASSWORD){
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  currentSupervisor = COVERAGE.find(s => s.id === supId);
+  document.getElementById('sup-name-label').textContent = currentSupervisor.name;
+  document.getElementById('today-label').textContent = fmtDate(new Date());
+
+  buildBlocks();
+  buildPdvList();
+  updateProgress();
+
+  document.getElementById('login-view').style.display = 'none';
+  document.getElementById('app-view').style.display = 'block';
+});
+
+document.getElementById('btn-logout').addEventListener('click', () => {
+  location.reload();
+});
+
+/* =========================================================
+   BLOQUE 1-4: PLAN DEL DÍA
+   ========================================================= */
+function buildBlocks(){
+  const container = document.getElementById('blocks-container');
+  container.innerHTML = '';
+
+  for (let i = 1; i <= 4; i++){
+    const card = document.createElement('div');
+    card.className = 'block-card';
+    card.innerHTML = `
+      <div class="block-label">Bloque ${i}</div>
+      <select class="block-type" data-block="${i}">
+        <option value="">Selecciona actividad…</option>
+        ${ACTIVITY_TYPES.map(a => `<option value="${a.id}">${a.label}</option>`).join('')}
+      </select>
+      <div class="detail-wrap" id="detail-${i}"></div>
+    `;
+    container.appendChild(card);
+  }
+
+  container.querySelectorAll('.block-type').forEach(sel => {
+    sel.addEventListener('change', (e) => {
+      renderBlockDetail(e.target.dataset.block, e.target.value);
+      updateProgress();
+    });
+  });
+}
+
+function renderBlockDetail(blockNum, typeId){
+  const wrap = document.getElementById(`detail-${blockNum}`);
+  wrap.innerHTML = '';
+  wrap.classList.remove('show');
+  if (!typeId) return;
+
+  let html = '';
+  if (typeId === 'pdv'){
+    const opts = currentSupervisor.stores
+      .map(s => `<option value="${s.store}">${s.store}</option>`)
+      .join('');
+    html = `
+      <label>Punto de venta</label>
+      <select class="block-detail" data-block="${blockNum}">
+        <option value="">Selecciona PDV…</option>
+        ${opts}
+      </select>`;
+  } else if (typeId === 'admin'){
+    html = `
+      <label>¿Qué vas a gestionar?</label>
+      <input type="text" class="block-detail" data-block="${blockNum}" placeholder="Ej. informes, novedades de nómina…">`;
+  } else if (typeId === 'virtual'){
+    html = `
+      <label>Tipo de visita virtual</label>
+      <input type="text" class="block-detail" data-block="${blockNum}" placeholder="Ej. seguimiento por videollamada…">`;
+  } else if (typeId === 'capacitacion'){
+    html = `
+      <label>Tema de la capacitación</label>
+      <input type="text" class="block-detail" data-block="${blockNum}" placeholder="Ej. producto nuevo, técnica de cierre…">`;
+  } else if (typeId === 'reunion'){
+    html = `
+      <label>Motivo de la reunión</label>
+      <input type="text" class="block-detail" data-block="${blockNum}" placeholder="Ej. alineación de target semanal…">`;
+  }
+  wrap.innerHTML = html;
+  wrap.classList.add('show');
+  wrap.querySelector('.block-detail').addEventListener('input', updateProgress);
+  wrap.querySelector('.block-detail').addEventListener('change', updateProgress);
+}
+
+/* =========================================================
+   ESTADO DE PROMOTORES
+   ========================================================= */
+function buildPdvList(){
+  const container = document.getElementById('pdv-container');
+  container.innerHTML = '';
+
+  currentSupervisor.stores.forEach((store, idx) => {
+    const card = document.createElement('div');
+    card.className = 'pdv-card';
+
+    let slotsHtml = '';
+    for (let s = 1; s <= store.slots; s++){
+      const options = STATUS_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join('')
+        + (store.rotativo ? `<option value="${STATUS_ROTATIVO}">Punto rotativo — hoy no se cubre</option>` : '');
+      slotsHtml += `
+        <div class="slot-row">
+          ${store.slots > 1 ? `<label>Promotor ${s}</label>` : ''}
+          <select class="pdv-status status-select" data-store-idx="${idx}" data-slot="${s}">
+            <option value="">Selecciona estado…</option>
+            ${options}
+          </select>
+        </div>`;
+    }
+
+    card.innerHTML = `
+      <div class="pdv-top">
+        <div>
+          <div class="pdv-name">${store.store}</div>
+          <div class="pdv-meta">${store.account} · ${store.location || ''}</div>
+        </div>
+        ${store.rotativo ? '<div class="pdv-tag">Rotativo</div>' : ''}
+      </div>
+      ${slotsHtml}
+    `;
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll('.pdv-status').forEach(sel => {
+    sel.addEventListener('change', (e) => {
+      e.target.dataset.val = e.target.value;
+      updateProgress();
+    });
+  });
+}
+
+/* =========================================================
+   PROGRESO / VALIDACIÓN
+   ========================================================= */
+function updateProgress(){
+  const blockSelects = Array.from(document.querySelectorAll('.block-type'));
+  const blocksFilled = blockSelects.filter(s => {
+    if (!s.value) return false;
+    const detail = document.querySelector(`.block-detail[data-block="${s.dataset.block}"]`);
+    return detail && detail.value.trim() !== '';
+  }).length;
+
+  const statusSelects = Array.from(document.querySelectorAll('.pdv-status'));
+  const statusFilled = statusSelects.filter(s => s.value !== '').length;
+
+  const note = document.getElementById('progress-note');
+  note.innerHTML = `Bloques: <b>${blocksFilled}/4</b> &nbsp;·&nbsp; Promotores: <b>${statusFilled}/${statusSelects.length}</b>`;
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = !(blocksFilled === 4 && statusFilled === statusSelects.length && statusSelects.length > 0);
+}
+
+/* =========================================================
+   SUBMIT
+   ========================================================= */
+document.getElementById('btn-submit').addEventListener('click', () => {
+  const payload = collectPayload();
+  sendToSheets(payload);
+  renderSummary(payload);
+
+  document.getElementById('form-view').style.display = 'none';
+  document.getElementById('submit-view').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+function collectPayload(){
+  const blocks = [];
+  for (let i = 1; i <= 4; i++){
+    const typeSel = document.querySelector(`.block-type[data-block="${i}"]`);
+    const detailEl = document.querySelector(`.block-detail[data-block="${i}"]`);
+    const typeObj = ACTIVITY_TYPES.find(a => a.id === typeSel.value);
+    blocks.push({
+      block: i,
+      type: typeObj ? typeObj.label : '',
+      detail: detailEl ? detailEl.value.trim() : ''
+    });
+  }
+
+  const promoterStatus = [];
+  currentSupervisor.stores.forEach((store, idx) => {
+    for (let s = 1; s <= store.slots; s++){
+      const sel = document.querySelector(`.pdv-status[data-store-idx="${idx}"][data-slot="${s}"]`);
+      promoterStatus.push({
+        account: store.account,
+        store: store.store,
+        location: store.location,
+        slot: s,
+        status: sel.value
+      });
+    }
+  });
+
+  return {
+    date: new Date().toISOString().slice(0,10),
+    dateLabel: fmtDate(new Date()),
+    supervisorId: currentSupervisor.id,
+    supervisorName: currentSupervisor.name,
+    blocks,
+    promoterStatus
+  };
+}
+
+function sendToSheets(payload){
+  if (SCRIPT_URL === "PENDING_SCRIPT_URL"){
+    console.warn('SCRIPT_URL no configurado aún — el reporte no se guardó en Sheets.');
+    return;
+  }
+  try{
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = SCRIPT_URL;
+    form.target = 'hidden_sink';
+    form.style.display = 'none';
+
+    const input = document.createElement('input');
+    input.name = 'payload';
+    input.value = JSON.stringify(payload);
+    form.appendChild(input);
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+  } catch(err){
+    console.error('Error enviando a Sheets', err);
+  }
+}
+
+/* =========================================================
+   RESUMEN / PNG
+   ========================================================= */
+function renderSummary(payload){
+  const el = document.getElementById('summary-card');
+
+  const counts = { Activo:0, Vacante:0, Incapacitado:0, Onboarding:0, Rotativo:0 };
+  payload.promoterStatus.forEach(p => { if (counts[p.status] !== undefined) counts[p.status]++; });
+
+  const vacantesHtml = payload.promoterStatus
+    .filter(p => p.status === 'Vacante' || p.status === 'Incapacitado')
+    .map(p => `<div class="sc-vacante-row">• ${p.store} <b>(${p.status})</b></div>`)
+    .join('') || '<div class="sc-vacante-row">Sin novedades — cobertura completa.</div>';
+
+  el.innerHTML = `
+    <div class="sc-head">
+      <div>
+        <b>${payload.supervisorName}</b><br>
+        <span>${payload.dateLabel}</span>
+      </div>
+      <span>Reporte diario</span>
+    </div>
+
+    <h3>Plan del día</h3>
+    ${payload.blocks.map(b => `
+      <div class="sc-block-line"><b>${b.block}.</b> ${b.type ? `${b.type} — ${b.detail}` : '—'}</div>
+    `).join('')}
+
+    <h3>Estado de promotores (${payload.promoterStatus.length} cupos)</h3>
+    <div class="sc-stat-row">
+      <div class="sc-stat ok"><b>${counts.Activo}</b><span>Activos</span></div>
+      <div class="sc-stat danger"><b>${counts.Vacante}</b><span>Vacantes</span></div>
+      <div class="sc-stat warn"><b>${counts.Incapacitado + counts.Onboarding}</b><span>Incap/Onb</span></div>
+    </div>
+    ${vacantesHtml}
+  `;
+}
+
+document.getElementById('btn-download').addEventListener('click', () => {
+  const el = document.getElementById('summary-card');
+  html2canvas(el, { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = `reporte-${currentSupervisor.id}-${new Date().toISOString().slice(0,10)}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    toast('Imagen descargada');
+  });
+});
+
+document.getElementById('btn-new').addEventListener('click', () => {
+  location.reload();
+});
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+populateSupervisorSelect();
+</script>
+</body>
+</html>
